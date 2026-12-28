@@ -130,6 +130,32 @@ def test_same_sample_multiple_dirs_error():
         with pytest.raises(ValueError, match="multiple directories"):
             validate_and_rewrite(sample_sheet, out_sheet, mount_file)
 
+def test_samples_in_same_dir_share_one_mount():
+    with tempfile.TemporaryDirectory() as tmpdir:
+        tmp_path = Path(tmpdir).resolve()
+        reads = tmp_path / "reads"
+        reads.mkdir()
+        for name in ["s1_R1.fastq.gz", "s2_R1.fastq.gz", "s3_R1.fastq.gz"]:
+            (reads / name).touch()
+
+        sample_sheet = tmp_path / "samples.csv"
+        out_sheet = tmp_path / "rewritten.csv"
+        mount_file = tmp_path / "mounts.txt"
+        _write_sample_sheet(
+            sample_sheet,
+            [[s, str(reads / f"{s}_R1.fastq.gz")] for s in ["s1", "s2", "s3"]],
+            header=("sample_id", "read1"),
+        )
+
+        validate_and_rewrite(sample_sheet, out_sheet, mount_file)
+
+        assert mount_file.read_text().splitlines() == [f'-v "{reads}":"{reads}"']
+        with out_sheet.open() as f:
+            rows = list(csv.DictReader(f))
+        assert [r["read1"] for r in rows] == [
+            str(reads / f"{s}_R1.fastq.gz") for s in ["s1", "s2", "s3"]
+        ]
+
 def test_write_mounts():
     mounts = {
         "/host/path1": "/container/path1",

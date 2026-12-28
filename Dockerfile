@@ -74,6 +74,7 @@ COPY ./subworkflows /app/subworkflows
 COPY ./main.nf /app/main.nf
 COPY ./nextflow.config /app/nextflow.config
 COPY ./config /app/config
+COPY ./assets /app/assets
 
 SHELL ["/bin/bash", "-c"]
 CMD ["/bin/bash"]

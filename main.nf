@@ -47,8 +47,9 @@ workflow {
         .map { row ->
             def sample_id = row.sample_id.trim()
             def read1 = file(row.read1.trim())
-            def read2 = row.containsKey('read2') && row.read2?.trim() ? file(row.read2.trim()) : null
-            def is_pe = read2 ? true: false
+            // Nextflow cannot stage a null path, so single-end rows get an empty placeholder file
+            def read2 = row.containsKey('read2') && row.read2?.trim() ? file(row.read2.trim()) : file("${projectDir}/assets/NOFILE")
+            def is_pe = read2.name != 'NOFILE'
             tuple(sample_id, read1, read2, is_pe)
         }
         .set { samples_ch }
@@ -360,7 +361,7 @@ process MERGE_PAIRED_READS {
     tuple val(sample_id), path("${sample_id}_Merged.fastq")
 
     script:
-    def read2_arg = read2 ? "\"$read2\"" : ""
+    def read2_arg = read2.name != 'NOFILE' ? "\"$read2\"" : ""
 
     """
     if [[ -z "$read2_arg" ]]; then
