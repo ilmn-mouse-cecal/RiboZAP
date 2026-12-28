@@ -44,10 +44,6 @@ def validate_sample_row(row, is_paired):
     return sample_id, read1, read2
 
 
-def get_mount_path(sample_id):
-    return f"/mnt/data/{sample_id}"
-
-
 def rewrite_row(sample_id, read1, read2, container_dir, is_paired):
     row = {"sample_id": sample_id, "read1": f"{container_dir}/{read1.name}"}
     if is_paired:
@@ -89,7 +85,8 @@ def validate_and_rewrite(sheet_path, out_sheet, mount_file):
             )
 
         sample_dirs[sample_id] = host_dir
-        container_dir = get_mount_path(sample_id)
+        # Mount each FASTQ folder once, at the same path inside the container
+        container_dir = str(host_dir)
         mounts[str(host_dir)] = container_dir
         rewritten_rows.append(
             rewrite_row(sample_id, read1, read2, container_dir, is_paired)

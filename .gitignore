@@ -61,3 +61,7 @@ nextflow_files
 .nextflow*
 logs
 *out*/
+
+# Internal customer project (USDA APHIS): data and notes
+usda_aphis/
+docs/usda_aphis*.md
